@@ -2,443 +2,425 @@
 <html lang="fr" data-lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Raed Melki · Systèmes, réseaux et sécurité</title>
-  <meta name="description" content="Raed Melki, étudiant en Mastère Administration et Sécurité des Systèmes et Réseaux (ISMAIK). Windows Server, Active Directory, Linux, virtualisation, réseaux, cloud et DevOps. Recherche un stage PFE à Tunis, février – mai 2027.">
+  <meta name="description" content="Raed Melki, étudiant en 2ème année Master Administration et Sécurité des Systèmes et Réseaux (ISMAIK). Windows Server, Active Directory, Linux, pare-feu, supervision, Docker et Kubernetes. Recherche un stage PFE de février à mai 2027.">
   <meta name="author" content="Raed Melki">
   <meta property="og:title" content="Raed Melki · Systèmes, réseaux et sécurité">
-  <meta property="og:description" content="Salle serveurs 3D interactive : mes labs Windows Server, Proxmox, Ansible, Docker et K3s. Recherche un stage PFE à Tunis, février – mai 2027.">
+  <meta property="og:description" content="Infrastructure Windows Server, pare-feu nftables, supervision et sauvegardes testées. Recherche un stage PFE de février à mai 2027.">
   <meta property="og:type" content="profile">
   <meta property="og:image" content="img/raed-melki.jpg">
-  <meta name="theme-color" content="#0d1114">
+  <meta name="theme-color" content="#f4f6f9">
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/IBMPlexSans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/InstrumentSerif-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/fonts.css">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="preload" href="fonts/IBMPlexSansCondensed-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/site.css">
   <script>
-    // Language before first paint: ?lang=en, then saved choice, else French.
+    // ?view=3d opens the 3D server room. Language before first paint: ?lang=, saved choice, else French.
     (function () {
-      var d = document.documentElement;
-      var p = new URLSearchParams(location.search).get('lang');
-      var s = null; try { s = localStorage.getItem('lang'); } catch (e) {}
-      var l = p || s;
+      var q = new URLSearchParams(location.search);
+      if (q.get('view') === '3d') { location.replace('3d/' + (q.get('lang') ? '?lang=' + q.get('lang') : '')); return; }
+      var d = document.documentElement, s = null;
+      try { s = localStorage.getItem('lang'); } catch (e) {}
+      var l = q.get('lang') || s;
       if (l === 'en' || l === 'fr') { d.lang = l; d.dataset.lang = l; }
       d.classList.add('js');
     })();
   </script>
-  <script type="importmap">
-    { "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
-  </script>
 </head>
 <body>
-  <div class="progress" aria-hidden="true"></div>
-  <div class="cursor-glow" aria-hidden="true"></div>
   <a class="skip" href="#main"><span lang="fr">Aller au contenu</span><span lang="en">Skip to content</span></a>
 
-  <!-- 3D server room (desktop background, mobile on demand) -->
-  <div class="stage" id="stage" aria-hidden="true">
-    <canvas id="scene"></canvas>
-    <div class="stage-fallback"></div>
-    <div class="tooltip" id="tooltip" hidden></div>
-  </div>
-  <button class="lab-close" id="lab-close" type="button" hidden>
-    <span lang="fr">Fermer le labo 3D</span><span lang="en">Close 3D lab</span> ✕
-  </button>
-
-  <!-- Masthead (scrolls away) -->
-  <div class="masthead" aria-hidden="true">
-    <span>RAED</span>
-    <img src="img/raed-melki.jpg" alt="" width="56" height="56">
-    <span>MELKI</span>
-  </div>
-
-  <!-- Top bar -->
   <header class="topbar">
-    <a class="brand-mobile" href="#home">
-      <img src="img/raed-melki.jpg" alt="" width="36" height="36">
-      <span><strong>RAED MELKI</strong><small>SYS // NET // SEC</small></span>
-    </a>
-    <nav class="tabs" aria-label="Chapitres / Chapters">
-      <a href="#home" data-chapter="0">
-        <span lang="fr">Accueil</span><span lang="en">Home</span></a>
-      <a href="#terminal" data-chapter="1">Terminal</a>
-      <a href="#windows" data-chapter="2">
-        <span lang="fr">Infra Windows</span><span lang="en">Windows infra</span></a>
-      <a href="#labs" data-chapter="3">Labs Linux</a>
-      <a href="#stack" data-chapter="4">Stack</a>
-      <a href="#uplink" data-chapter="5">Uplink</a>
-    </nav>
-    <div class="actions">
-      <button class="chip-btn" type="button" id="lang-toggle" aria-label="Changer de langue / Switch language">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>
-        <span lang="fr">EN</span><span lang="en">FR</span>
-      </button>
-      <a class="chip-btn" lang="fr" href="docs/CV_Raed_Melki_FR.pdf" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> CV (PDF)</a>
-      <a class="chip-btn" lang="en" href="docs/CV_Raed_Melki_EN.pdf" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> CV (PDF)</a>
-      <a class="chip-btn solid hide-sm" href="#uplink">
-        <span lang="fr">Me contacter</span><span lang="en">Let's talk</span></a>
+    <div class="wrap topbar-in">
+      <a class="brand" href="#main">Raed Melki</a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#projets"><span lang="fr">Projets</span><span lang="en">Projects</span></a>
+        <a href="#parcours"><span lang="fr">Parcours</span><span lang="en">Background</span></a>
+        <a href="#competences"><span lang="fr">Compétences</span><span lang="en">Skills</span></a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <div class="top-actions">
+        <button class="lang-btn" type="button" id="lang-toggle" aria-label="Changer de langue / Switch language"><span lang="fr">EN</span><span lang="en">FR</span></button>
+        <a class="cv-link" lang="fr" href="docs/CV_Raed_Melki_FR.pdf" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>CV PDF</a>
+        <a class="cv-link" lang="en" href="docs/CV_Raed_Melki_EN.pdf" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>CV PDF</a>
+      </div>
     </div>
   </header>
 
-  <!-- Chapter progress rail -->
-  <nav class="rail" aria-label="Progression">
-    <a href="#home" data-chapter="0" aria-label="00"></a>
-    <a href="#terminal" data-chapter="1" aria-label="01"></a>
-    <a href="#windows" data-chapter="2" aria-label="02"></a>
-    <a href="#labs" data-chapter="3" aria-label="03"></a>
-    <a href="#stack" data-chapter="4" aria-label="04"></a>
-    <a href="#uplink" data-chapter="5" aria-label="05"></a>
-  </nav>
-
   <main id="main">
-    <!-- 00 HOME -->
-    <section class="chapter chapter-home" id="home" data-chapter="0">
-      <div class="panel hero">
-        <p class="status"><i class="dot"></i>
-          <span lang="fr">Recherche un stage PFE · Tunis · février – mai 2027</span>
-          <span lang="en">Seeking a final-year internship (PFE) · Tunis · February – May 2027</span>
-        </p>
-        <h1 class="display">Raed Melki</h1>
-        <p class="subtitle">
-          <span lang="fr">Étudiant en Mastère Administration et Sécurité des Systèmes et Réseaux · ISMAIK</span>
-          <span lang="en">Master's student in Systems and Network Administration and Security · ISMAIK</span>
-        </p>
-        <p class="body">
-          <span lang="fr">Je construis, sécurise et automatise l'infrastructure : Windows Server et Active Directory, Linux, virtualisation, réseaux d'entreprise, conteneurs et cloud. Cette salle serveurs 3D rassemble mes travaux pratiques.</span>
-          <span lang="en">I build, secure and automate infrastructure: Windows Server and Active Directory, Linux, virtualization, enterprise networking, containers and cloud. This 3D server room brings my labs together.</span>
-        </p>
-        <dl class="stats">
-          <div><dt data-count="6">6</dt><dd><span lang="fr">zones de labo</span><span lang="en">lab zones</span></dd></div>
-          <div><dt data-count="5">5</dt><dd><span lang="fr">formations Cisco</span><span lang="en">Cisco courses</span></dd></div>
-          <div><dt data-count="3">3</dt><dd><span lang="fr">badges AWS · SAP</span><span lang="en">AWS · SAP badges</span></dd></div>
-        </dl>
-        <div class="btn-row">
-          <a class="btn solid" href="#windows"><span lang="fr">Explorer les labs</span><span lang="en">Explore the labs</span></a>
-          <a class="btn" lang="fr" href="docs/CV_Raed_Melki_FR.pdf" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> Télécharger le CV</a>
-          <a class="btn" lang="en" href="docs/CV_Raed_Melki_EN.pdf" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> Download CV</a>
-          <button class="btn accent only-mobile" type="button" id="open-lab">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg>
-            <span lang="fr">Labo 3D</span><span lang="en">3D lab</span></button>
-          <a class="btn icon" href="https://www.linkedin.com/in/raed-melki/" target="_blank" rel="noopener" aria-label="LinkedIn">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/></svg></a>
-          <a class="btn icon" href="https://github.com/RaedMelki" target="_blank" rel="noopener" aria-label="GitHub">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.5-4-2-6-2.5m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.7 11.7 0 0 0-6.2 0C6.6 2.3 5.6 2.6 5.6 2.6a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V22"/></svg></a>
+    <!-- Hero -->
+    <section class="wrap hero">
+      <div class="hero-text">
+        <img class="avatar" src="img/raed-melki.jpg" alt="Raed Melki" width="88" height="88">
+        <h1>Raed Melki</h1>
+        <p class="role"><span lang="fr">Étudiant en 2ème année Master – Administration et Sécurité des Systèmes et Réseaux, ISMAIK</span><span lang="en">Second-year Master's student – Systems and Network Administration and Security, ISMAIK</span></p>
+        <p class="pitch"><span lang="fr">Je construis, sécurise et automatise l'infrastructure : du domaine Active Directory au pare-feu nftables, avec des tests automatiques qui prouvent que chaque règle fait ce qu'elle dit.</span><span lang="en">I build, secure and automate infrastructure, from the Active Directory domain to the nftables firewall, with automated tests that prove each rule does what it says.</span></p>
+        <p class="avail"><span lang="fr">Recherche un stage PFE de février à mai 2027</span><span lang="en">Looking for a final-year internship (PFE), February to May 2027</span></p>
+        <div class="cta">
+          <a class="btn primary" lang="fr" href="docs/CV_Raed_Melki_FR.pdf" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Télécharger le CV</a>
+          <a class="btn primary" lang="en" href="docs/CV_Raed_Melki_EN.pdf" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download CV</a>
+          <a class="btn" href="#projets"><span lang="fr">Voir les projets</span><span lang="en">View projects</span></a>
+          <a class="btn text" href="#contact"><span lang="fr">Me contacter</span><span lang="en">Contact me</span></a>
         </div>
-        <p class="scroll-hint hide-sm">↓ <span lang="fr">Défiler</span><span lang="en">Scroll</span></p>
+        <nav class="index" aria-label="Projets / Projects">
+          <a href="#p-windows"><span lang="fr">Infrastructure Windows Server</span><span lang="en">Windows Server infrastructure</span><time>2025</time></a>
+          <a href="#p-firewall"><span lang="fr">Segmentation réseau et pare-feu</span><span lang="en">Network segmentation and firewall</span><em><span lang="fr">à tester ici</span><span lang="en">try it here</span></em><time>2026</time></a>
+          <a href="#p-monitoring"><span lang="fr">Supervision et sauvegardes vérifiées</span><span lang="en">Monitoring and verified backups</span><em><span lang="fr">à tester ici</span><span lang="en">try it here</span></em><time>2026</time></a>
+          <a href="#p-containers"><span lang="fr">Conteneurs : Docker et K3s</span><span lang="en">Containers: Docker and K3s</span><time>2025 – 2026</time></a>
+          <a href="#p-linux"><span lang="fr">Virtualisation et automatisation Linux</span><span lang="en">Linux virtualization and automation</span><time>2025 – 2026</time></a>
+          <a class="index-3d" href="3d/"><span lang="fr">Visiter ma salle serveurs 3D</span><span lang="en">Visit my 3D server room</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12 4 7.5"/></svg></a>
+        </nav>
       </div>
 
-      <div class="marquee">
-        <div class="marquee-track">
-          <span>CCNA · Introduction to Networks</span><i>/</i>
-          <span>CCNA · Switching, Routing &amp; Wireless Essentials</span><i>/</i>
-          <span>CCNA · Enterprise Networking, Security &amp; Automation</span><i>/</i>
-          <span>CyberOps Associate</span><i>/</i>
-          <span>DevNet Associate</span><i>/</i>
-          <span>AWS Academy · Cloud Foundations</span><i>/</i>
-          <span>AWS Academy · Cloud Developing</span><i>/</i>
-          <span>SAP Build Process Automation</span><i>/</i>
-          <b><span lang="fr">Formations &amp; badges ·</span><span lang="en">Training &amp; badges ·</span></b><i>/</i>
+      <!-- Firewall tester -->
+      <section class="sim fw" id="essai-parefeu" aria-labelledby="fw-title">
+        <h2 id="fw-title"><span lang="fr">Testez mon pare-feu</span><span lang="en">Test my firewall</span></h2>
+        <p class="sim-intro"><span lang="fr">Choisissez une source, une destination et un service : la décision suit les mêmes règles que ma configuration nftables.</span><span lang="en">Pick a source, a destination and a service: the decision follows the same rules as my nftables configuration.</span></p>
+        <svg class="fw-map" viewBox="0 0 560 270" role="img" aria-labelledby="fw-map-t">
+          <title id="fw-map-t">Internet, DMZ, LAN, administration / Internet, DMZ, LAN, management</title>
+          <g class="links">
+            <path id="l-wan" d="M150 135H230"/>
+            <path id="l-dmz" d="M330 120L400 52"/>
+            <path id="l-lan" d="M330 135H400"/>
+            <path id="l-mgmt" d="M330 150L400 218"/>
+          </g>
+          <g class="node" data-zone="wan"><rect x="20" y="105" width="130" height="60" rx="4"/><text x="85" y="131">Internet</text><text class="ip" x="85" y="150">203.0.113.10</text></g>
+          <g class="node fwnode" data-zone="fw"><rect x="230" y="95" width="100" height="80" rx="4"/><text x="280" y="126"><tspan lang="fr">Pare-feu</tspan><tspan lang="en">Firewall</tspan></text><text class="ip" x="280" y="144">nftables</text><text class="ip" x="280" y="160">drop</text></g>
+          <g class="node" data-zone="dmz"><rect x="400" y="22" width="140" height="60" rx="4"/><text x="470" y="48">DMZ · web</text><text class="ip" x="470" y="67">10.20.20.10</text></g>
+          <g class="node" data-zone="lan"><rect x="400" y="105" width="140" height="60" rx="4"/><text x="470" y="131">LAN · <tspan lang="fr">poste</tspan><tspan lang="en">client</tspan></text><text class="ip" x="470" y="150">10.20.10.0/24</text></g>
+          <g class="node" data-zone="mgmt"><rect x="400" y="188" width="140" height="60" rx="4"/><text x="470" y="214"><tspan lang="fr">Administration</tspan><tspan lang="en">Management</tspan></text><text class="ip" x="470" y="233">10.20.99.10</text></g>
+          <circle class="packet" r="7" cx="85" cy="135"/>
+        </svg>
+        <div class="fw-controls">
+          <fieldset><legend>Source</legend>
+            <div class="seg" data-group="src">
+              <button type="button" data-v="wan" aria-pressed="true">Internet</button>
+              <button type="button" data-v="lan">LAN</button>
+              <button type="button" data-v="dmz">DMZ</button>
+              <button type="button" data-v="mgmt"><span lang="fr">Admin</span><span lang="en">Mgmt</span></button>
+            </div></fieldset>
+          <fieldset><legend>Destination</legend>
+            <div class="seg" data-group="dst">
+              <button type="button" data-v="fw" aria-pressed="true"><span lang="fr">Pare-feu</span><span lang="en">Firewall</span></button>
+              <button type="button" data-v="wan">Internet</button>
+              <button type="button" data-v="dmz">DMZ</button>
+              <button type="button" data-v="lan">LAN</button>
+              <button type="button" data-v="mgmt"><span lang="fr">Admin</span><span lang="en">Mgmt</span></button>
+            </div></fieldset>
+          <fieldset><legend>Service</legend>
+            <div class="seg" data-group="svc">
+              <button type="button" data-v="http" aria-pressed="true">HTTP 80</button>
+              <button type="button" data-v="https">HTTPS 443</button>
+              <button type="button" data-v="ssh">SSH 22</button>
+              <button type="button" data-v="ping">Ping</button>
+              <button type="button" data-v="dns">DNS 53</button>
+            </div></fieldset>
+          <button class="btn primary send" type="button" id="fw-send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h13M12 6l6 6-6 6"/></svg><span lang="fr">Envoyer le paquet</span><span lang="en">Send the packet</span></button>
         </div>
-      </div>
+        <div class="fw-result" id="fw-result" aria-live="polite">
+          <p class="verdict"><b id="fw-verdict">—</b> <span id="fw-why"></span></p>
+          <pre class="rule" id="fw-rule"></pre>
+          <p class="test" id="fw-test"></p>
+        </div>
+        <p class="counters"><span><b id="c-acc">0</b> <span lang="fr">acceptés</span><span lang="en">accepted</span></span><span><b id="c-drop">0</b> <span lang="fr">bloqués</span><span lang="en">dropped</span></span><span><b id="c-dmz">0</b> dmz_to_lan_blocked</span></p>
+        <p class="note"><span lang="fr">Simulation dans le navigateur. La vraie configuration tourne dans Docker et passe 17 tests sur 17.</span><span lang="en">Simulation in the browser. The real configuration runs in Docker and passes 17 of 17 tests.</span> <a href="https://github.com/RaedMelki/systems-and-infrastructure-labs/blob/main/05-network-segmentation-firewall/firewall/nftables.nft" target="_blank" rel="noopener">nftables.nft ↗</a></p>
+      </section>
     </section>
 
-    <!-- 01 TERMINAL -->
-    <section class="chapter" id="terminal" data-chapter="1">
-      <div class="panel">
-        <p class="kicker"><b>01</b> — <span lang="fr">Console d'administration</span><span lang="en">Admin console</span></p>
-        <h2 class="display"><span lang="fr">Qui suis-je&nbsp;?</span><span lang="en">Who am I?</span></h2>
-        <section class="term" aria-label="Terminal">
-          <div class="term-bar"><span>raed@homelab:~</span><button class="mini-btn" type="button" id="term-run">
-            <span lang="fr">Relancer</span><span lang="en">Run again</span> ↻</button></div>
-          <pre class="term-out" id="term-out" aria-live="polite"></pre>
-        </section>
-        <p class="body">
-          <span lang="fr">Je m'intéresse à l'infrastructure sur laquelle repose une entreprise : serveurs, réseaux, virtualisation et leur sécurité. L'essentiel de mes compétences vient de travaux pratiques que j'ai construits, cassés et réparés moi-même.</span>
-          <span lang="en">I'm interested in the infrastructure a company runs on: servers, networks, virtualization and how to secure them. Most of my skills come from labs I built, broke and fixed myself.</span>
-        </p>
-        <p class="stackline"><span lang="fr">LANGUES :</span><span lang="en">LANGUAGES:</span>
-          <span lang="fr">arabe (natif) · anglais (B2) · français (B1) · allemand (A1)</span>
-          <span lang="en">Arabic (native) · English (B2) · French (B1) · German (A1)</span></p>
-      </div>
+    <!-- Info strip -->
+    <section class="wrap strip" aria-label="Infos">
+      <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><b><span lang="fr">Tunis, Tunisie</span><span lang="en">Tunis, Tunisia</span></b><a href="mailto:raedmelki25@gmail.com">raedmelki25@gmail.com</a></div>
+      <div><b><span lang="fr">Langues</span><span lang="en">Languages</span></b><span lang="fr">Arabe (natif), français (intermédiaire, professionnel), anglais (intermédiaire, technique), allemand (A1)</span><span lang="en">Arabic (native), French (intermediate, working), English (intermediate, technical), German (A1)</span></div>
+      <div class="strip-links"><a href="https://www.linkedin.com/in/raed-melki/" target="_blank" rel="noopener">LinkedIn ↗</a><a href="https://github.com/RaedMelki" target="_blank" rel="noopener">GitHub ↗</a></div>
     </section>
 
-    <!-- 02 WINDOWS INFRA -->
-    <section class="chapter" id="windows" data-chapter="2">
-      <article class="panel">
-        <header class="kicker split"><span><b>02</b> — <span lang="fr">Projet d'examen · Mastère ASSIR</span><span lang="en">Exam project · Master's ASSIR</span></span>
-          <span><span lang="fr">nov. – déc. 2025</span><span lang="en">Nov – Dec 2025</span></span></header>
-        <h2 class="display"><span lang="fr">Infra Windows Server</span><span lang="en">Windows Server infra</span></h2>
-        <p class="lead"><span lang="fr">Infrastructure virtualisée et continuité de service</span><span lang="en">Virtualized infrastructure and service continuity</span></p>
-        <p class="meta-line">VMware Workstation · <span lang="fr">virtualisation imbriquée</span><span lang="en">nested virtualization</span> · 4 VM</p>
-        <ul class="dash">
-          <li><span lang="fr">VM1 : contrôleur de domaine Active Directory (mydomain.local), DNS et DHCP ; serveurs membres joints au domaine.</span><span lang="en">VM1: Active Directory domain controller (mydomain.local), DNS and DHCP; member servers joined to the domain.</span></li>
-          <li><span lang="fr">Hyper-V Replica : VM de test sur VM1 répliquée vers VM2 ; état « Normal » vérifié sur les deux serveurs, basculement planifié préparé.</span><span lang="en">Hyper-V Replica: test VM on VM1 replicated to VM2; “Normal” health checked on both servers, planned failover prepared.</span></li>
-          <li><span lang="fr">VM3 : Windows Server Backup sur disque dédié, planification quotidienne ; première sauvegarde vérifiée. VM4 : serveur de stockage SMB qui reçoit une copie planifiée des sauvegardes.</span><span lang="en">VM3: Windows Server Backup on a dedicated disk, daily schedule; first backup verified. VM4: SMB storage server that receives a scheduled copy of the backups.</span></li>
-        </ul>
-        <div class="sim" id="sim-failover">
-          <div class="sim-head">
-            <span class="sim-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
-              Hyper-V Replica <em>(simulation)</em></span>
-            <button class="mini-btn solid" type="button" data-sim="failover">
-              <span lang="fr">Simuler un basculement</span><span lang="en">Simulate failover</span></button>
-          </div>
-          <div class="sim-grid">
-            <div><small>PRIMARY</small><b data-f="primary">VM1</b></div>
-            <div><small>REPLICA</small><b data-f="replica">VM2</b></div>
-            <div><small>HEALTH</small><b class="ok" data-f="health">NORMAL</b></div>
-            <div><small>BACKUP · VM3</small><b class="ok">DAILY</b></div>
-          </div>
-          <pre class="sim-log" data-f="log" aria-live="polite"></pre>
-        </div>
-        <p class="stackline">STACK : Windows Server · AD DS · DNS · DHCP · Hyper-V Replica · Windows Server Backup · VMware Workstation</p>
-      </article>
-    </section>
+    <!-- Projects -->
+    <section class="wrap section" id="projets">
+      <h2 class="h-section"><span lang="fr">Projets principaux</span><span lang="en">Main projects</span></h2>
+      <p class="lead"><span lang="fr">Le code, les tests et les limites de mes labs sont publics sur GitHub. Projet personnel réalisé avec l'assistance d'une IA ; les résultats affichés viennent de vraies exécutions, sur mon poste ou en CI.</span><span lang="en">The code, tests and limits of my labs are public on GitHub. Personal project built with AI assistance; the results shown come from real runs, on my laptop or in CI.</span> <a href="https://github.com/RaedMelki/systems-and-infrastructure-labs" target="_blank" rel="noopener"><span lang="fr">Dépôt des labs</span><span lang="en">Labs repository</span> ↗</a></p>
 
-    <!-- 03 LINUX LABS -->
-    <section class="chapter" id="labs" data-chapter="3">
-      <article class="panel">
-        <header class="kicker split"><span><b>03</b> — <span lang="fr">Travaux pratiques · Mastère</span><span lang="en">Labs · Master's</span></span><span>2025 – 2027</span></header>
-        <h2 class="display"><span lang="fr">Virtualisation &amp; automatisation</span><span lang="en">Virtualization &amp; automation</span></h2>
-        <ul class="dash">
-          <li><span lang="fr">Proxmox VE 9 : deux nœuds installés, cluster créé, stockage NFS ajouté ; démarrage des VM bloqué par l'absence de virtualisation imbriquée.</span><span lang="en">Proxmox VE 9: two nodes installed, cluster created, NFS storage added; VM start-up blocked by missing nested virtualization.</span></li>
-          <li><span lang="fr">Vagrant : VM Ubuntu multi-nœuds, KVM installé sur deux nœuds, authentification SSH par clés.</span><span lang="en">Vagrant: multi-node Ubuntu VMs, KVM installed on two nodes, SSH key authentication.</span></li>
-          <li><span lang="fr">Ansible : inventaire, clés Ed25519 et playbook d'installation d'Apache sur deux serveurs clients.</span><span lang="en">Ansible: inventory, Ed25519 keys and a playbook installing Apache on two client servers.</span></li>
-        </ul>
-        <div class="sim" id="sim-ansible">
-          <div class="sim-head">
-            <span class="sim-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 17 6-6-6-6M12 19h8"/></svg>
-              ansible-playbook <em>(simulation)</em></span>
-            <button class="mini-btn solid" type="button" data-sim="ansible">
-              <span lang="fr">Lancer le playbook</span><span lang="en">Run playbook</span></button>
-          </div>
-          <pre class="sim-log tall" data-f="log" aria-live="polite"></pre>
-        </div>
-
-        <h3 class="subhead"><span lang="fr">Sécurisation des services et des accès</span><span lang="en">Securing services and access</span></h3>
-        <ul class="dash">
-          <li><span lang="fr">HTTPS/TLS : certificats créés et liés sur IIS (Windows Server) et Apache (Ubuntu) ; export et sauvegarde du certificat (.pfx).</span><span lang="en">HTTPS/TLS: certificates created and bound on IIS (Windows Server) and Apache (Ubuntu); certificate exported and backed up (.pfx).</span></li>
-          <li><span lang="fr">Durcissement des postes par GPO (invite de commandes bloquée), appliqué et vérifié sur les clients du domaine.</span><span lang="en">Endpoint hardening with Group Policy (command prompt blocked), applied and verified on domain clients.</span></li>
-          <li><span lang="fr">Contrôle d'accès : groupes et permissions Linux testés par utilisateur, partages SMB, SSH par clés (RSA, Ed25519).</span><span lang="en">Access control: Linux groups and permissions tested per user, SMB shares, SSH keys (RSA, Ed25519).</span></li>
-          <li><span lang="fr">Sauvegarde et restauration : script PowerShell (IIS, site, certificat), dump et restauration MySQL.</span><span lang="en">Backup and restore: PowerShell script (IIS, site, certificate), MySQL dump and restore.</span></li>
-        </ul>
-        <p class="stackline">STACK : Proxmox VE · NFS · KVM · Vagrant · Ansible · TLS · GPO · SSH · SMB · PowerShell · Apache · NGINX · IIS · MySQL</p>
-      </article>
-    </section>
-
-    <!-- 04 STACK -->
-    <section class="chapter" id="stack" data-chapter="4">
-      <article class="panel wide">
-        <p class="kicker"><b>04</b> — <span lang="fr">Architecture &amp; outils</span><span lang="en">Architecture &amp; tooling</span></p>
-        <h2 class="display"><span lang="fr">Systèmes, réseaux, sécurité &amp; cloud</span><span lang="en">Systems, networks, security &amp; cloud</span></h2>
-        <div class="bus-grid">
-          <div class="bus"><p class="bus-id">BUS_01 // <span lang="fr">SYSTÈMES</span><span lang="en">SYSTEMS</span></p>
-            <h3><span lang="fr">Systèmes &amp; virtualisation</span><span lang="en">Systems &amp; virtualization</span></h3>
-            <p>Windows Server (AD DS · DNS · DHCP · GPO · IIS · Backup) · Ubuntu (Apache · NGINX · NFS · SSH) · PowerShell (Pester) · VMware · Hyper-V · Proxmox VE · KVM · Vagrant</p></div>
-          <div class="bus"><p class="bus-id">BUS_02 // <span lang="fr">RÉSEAUX</span><span lang="en">NETWORK</span></p>
-            <h3><span lang="fr">Réseaux d'entreprise</span><span lang="en">Enterprise networking</span></h3>
-            <p lang="fr">TCP/IP · modèle OSI · routage et commutation · sans fil · IPv6 · téléphonie IP · dépannage</p>
-            <p lang="en">TCP/IP · OSI model · routing and switching · wireless · IPv6 · IP telephony · troubleshooting</p></div>
-          <div class="bus"><p class="bus-id">BUS_03 // <span lang="fr">SÉCURITÉ</span><span lang="en">SECURITY</span></p>
-            <h3><span lang="fr">Sécurité des infrastructures</span><span lang="en">Infrastructure security</span></h3>
-            <p lang="fr">HTTPS/TLS et certificats · GPO · contrôle d'accès · SSH par clés · cryptographie · audit des systèmes (cours)</p>
-            <p lang="en">HTTPS/TLS and certificates · Group Policy · access control · SSH keys · cryptography · systems audit (coursework)</p></div>
-          <div class="bus"><p class="bus-id">BUS_04 // CLOUD &amp; DEVOPS</p>
-            <h3>Cloud &amp; DevOps</h3>
-            <p>Docker · Docker Compose · Kubernetes (K3s) · Ansible · Git · GitHub Actions · AWS (EC2 · S3 · IAM · VPC · RDS · Lambda) · Azure · PostgreSQL · MySQL</p></div>
-        </div>
-
-        <p class="list-title"><span lang="fr">Portfolio de labs testés · déc. 2026</span><span lang="en">Tested labs portfolio · Dec 2026</span></p>
-        <p class="body"><span lang="fr">Six labs avec leur code, leurs tests et leurs limites. Projet personnel réalisé avec l'assistance d'une IA ; le code est public sur GitHub.</span><span lang="en">Six labs with their code, tests and limits. Personal project built with AI assistance; the code is public on GitHub.</span></p>
-        <p class="lab-repo"><a class="btn" href="https://github.com/RaedMelki/systems-and-infrastructure-labs" target="_blank" rel="noopener"><span lang="fr">Voir le dépôt des labs sur GitHub</span><span lang="en">View the labs repository on GitHub</span></a></p>
-        <ul class="rows">
-          <li><div><h3><span lang="fr">Windows Server</span><span lang="en">Windows Server</span></h3>
-            <p><span lang="fr">Scripts PowerShell pour AD DS, DHCP, GPO, Hyper-V Replica, partage SMB, IIS HTTPS et sauvegarde. Sur mon poste : 52 tests Pester réussis et aucune alerte PSScriptAnalyzer sur ces scripts. En CI : 24 contrôles sur 24 sur Windows Server 2025 (SMB, IIS, copie de sauvegarde, tâche planifiée).</span><span lang="en">PowerShell scripts for AD DS, DHCP, GPO, Hyper-V Replica, SMB share, IIS HTTPS and backup. On my laptop: 52 Pester tests passed and no PSScriptAnalyzer findings on these scripts. In CI: 24 of 24 checks on Windows Server 2025 (SMB, IIS, backup copy, scheduled task).</span></p>
-            <small><span lang="fr">À venir : scripts AD DS, DHCP, GPO et Hyper-V sur de vraies VM</span><span lang="en">Next: AD DS, DHCP, GPO and Hyper-V scripts on real VMs</span></small>
-            <a class="lab-link" href="https://github.com/RaedMelki/systems-and-infrastructure-labs/tree/main/01-windows-server-infrastructure" target="_blank" rel="noopener"><span lang="fr">Code et tests</span><span lang="en">Code and tests</span> ↗</a></div><span class="tag"><span lang="fr">Vérifié sur mon poste + CI</span><span lang="en">Verified on my laptop + CI</span></span></li>
-          <li><div><h3><span lang="fr">Docker Compose et K3s</span><span lang="en">Docker Compose and K3s</span></h3>
-            <p><span lang="fr">Nginx, API Python et PostgreSQL : images construites et lancées sur mon poste, inscription faite dans le navigateur puis retrouvée dans la base. K3s : déploiement, auto-réparation et arrêt d'un nœud testés sur un cluster de test.</span><span lang="en">Nginx, Python API and PostgreSQL: images built and run on my laptop, a registration made in the browser then found in the database. K3s: rollout, self-healing and node drain tested on a test cluster.</span></p>
-            <small><span lang="fr">À venir : K3s sur mon poste</span><span lang="en">Next: K3s on my laptop</span></small>
-            <a class="lab-link" href="https://github.com/RaedMelki/systems-and-infrastructure-labs/tree/main/04-containers-docker-k3s" target="_blank" rel="noopener"><span lang="fr">Code et tests</span><span lang="en">Code and tests</span> ↗</a></div><span class="tag"><span lang="fr">Vérifié sur mon poste + CI</span><span lang="en">Verified on my laptop + CI</span></span></li>
-          <li><div><h3><span lang="fr">Segmentation réseau et pare-feu</span><span lang="en">Network segmentation and firewall</span></h3>
-            <p><span lang="fr">Quatre zones (internet, DMZ, LAN, administration), nftables en refus par défaut, NAT, DHCP et DNS : 17 flux autorisés ou bloqués comme prévu sur 17.</span><span lang="en">Four zones (internet, DMZ, LAN, management), default-deny nftables, NAT, DHCP and DNS: 17 of 17 flows allowed or blocked as specified.</span></p>
-            <small><span lang="fr">À venir : exécution sur mon poste, VLAN sur de vrais switches</span><span lang="en">Next: run on my laptop, VLANs on real switches</span></small>
-            <a class="lab-link" href="https://github.com/RaedMelki/systems-and-infrastructure-labs/tree/main/05-network-segmentation-firewall" target="_blank" rel="noopener"><span lang="fr">Code et tests</span><span lang="en">Code and tests</span> ↗</a></div><span class="tag"><span lang="fr">Testé en CI</span><span lang="en">Tested in CI</span></span></li>
-          <li><div><h3><span lang="fr">Supervision, alertes et sauvegarde</span><span lang="en">Monitoring, alerting and backup</span></h3>
-            <p><span lang="fr">Prometheus, Grafana, Loki et restic : 26 contrôles sur 26, dont un test de restauration, une panne de service et une attaque SSH simulées.</span><span lang="en">Prometheus, Grafana, Loki and restic: 26 of 26 checks, including a restore test, a simulated service outage and a simulated SSH attack.</span></p>
-            <small><span lang="fr">À venir : exécution sur mon poste</span><span lang="en">Next: run on my laptop</span></small>
-            <a class="lab-link" href="https://github.com/RaedMelki/systems-and-infrastructure-labs/tree/main/06-monitoring-alerting-backup" target="_blank" rel="noopener"><span lang="fr">Code et tests</span><span lang="en">Code and tests</span> ↗</a></div><span class="tag"><span lang="fr">Testé en CI</span><span lang="en">Tested in CI</span></span></li>
-          <li><div><h3><span lang="fr">Durcissement Linux avec Ansible</span><span lang="en">Linux hardening with Ansible</span></h3>
-            <p><span lang="fr">SSH, pare-feu, fail2ban et mises à jour automatiques : indice Lynis de 61 à 78, et aucun changement à la deuxième exécution.</span><span lang="en">SSH, firewall, fail2ban and automatic updates: Lynis index from 61 to 78, and no change on the second run.</span></p>
-            <small><span lang="fr">À venir : exécution sur de vraies VM</span><span lang="en">Next: run on real VMs</span></small>
-            <a class="lab-link" href="https://github.com/RaedMelki/systems-and-infrastructure-labs/tree/main/02-linux-automation-ansible" target="_blank" rel="noopener"><span lang="fr">Code et tests</span><span lang="en">Code and tests</span> ↗</a></div><span class="tag"><span lang="fr">Testé en conteneurs</span><span lang="en">Tested in containers</span></span></li>
-          <li><div><h3><span lang="fr">KVM, Vagrant et Proxmox</span><span lang="en">KVM, Vagrant and Proxmox</span></h3>
-            <p><span lang="fr">Le lab d'origine documenté, y compris ce qui a bloqué : les VM n'ont pas démarré dans Proxmox, faute de virtualisation imbriquée.</span><span lang="en">The original lab, documented with what went wrong: VMs did not start in Proxmox because nested virtualization was missing.</span></p>
-            <small><span lang="fr">À venir : une VM active et une migration à chaud</span><span lang="en">Next: a running VM and a live migration</span></small>
-            <a class="lab-link" href="https://github.com/RaedMelki/systems-and-infrastructure-labs/tree/main/03-virtualization-proxmox-kvm" target="_blank" rel="noopener"><span lang="fr">Code et tests</span><span lang="en">Code and tests</span> ↗</a></div><span class="tag"><span lang="fr">Lab d'origine</span><span lang="en">Original lab</span></span></li>
-        </ul>
-
-        <p class="list-title"><span lang="fr">Autres projets</span><span lang="en">More projects</span></p>
-        <ul class="rows">
-          <li><div><h3><span lang="fr">Application conteneurisée Angular / Spring Boot / PostgreSQL</span><span lang="en">Containerized Angular / Spring Boot / PostgreSQL app</span></h3>
-            <p><span lang="fr">Dockerfiles frontend et backend, orchestration avec Docker Compose ; saturation disque Docker diagnostiquée et résolue.</span><span lang="en">Frontend and backend Dockerfiles, orchestration with Docker Compose; Docker disk-space outage diagnosed and fixed.</span></p>
-            <small>Docker · Compose · PostgreSQL</small></div><span class="tag"><span lang="fr">Projet · 2026</span><span lang="en">Project · 2026</span></span></li>
-          <li><div><h3><span lang="fr">Cluster Kubernetes K3s</span><span lang="en">K3s Kubernetes cluster</span></h3>
-            <p><span lang="fr">Mise en service d'un cluster K3s à trois nœuds ; nœuds, pods, services, déploiements et plan de contrôle vérifiés avec kubectl.</span><span lang="en">Brought up a three-node K3s cluster; nodes, pods, services, deployments and control plane checked with kubectl.</span></p>
-            <small>Kubernetes · K3s · kubectl</small></div><span class="tag">TP</span></li>
-          <li><div><h3><span lang="fr">Laboratoires AWS Academy</span><span lang="en">AWS Academy labs</span></h3>
-            <p><span lang="fr">EC2, S3, IAM, VPC, RDS, DynamoDB, Lambda et API Gateway ; chaîne CI/CD avec ECR, CodeCommit et CodePipeline.</span><span lang="en">EC2, S3, IAM, VPC, RDS, DynamoDB, Lambda and API Gateway; CI/CD pipeline with ECR, CodeCommit and CodePipeline.</span></p>
-            <small>AWS · CodePipeline</small></div><span class="tag"><span lang="fr">déc. 2025 – oct. 2026</span><span lang="en">Dec 2025 – Oct 2026</span></span></li>
-          <li><div><h3><span lang="fr">Services d'infrastructure Windows et Linux</span><span lang="en">Windows and Linux infrastructure services</span></h3>
-            <p><span lang="fr">Windows Server : AD DS, DHCP administré avec PowerShell, IIS. Ubuntu : Apache, NGINX, MySQL.</span><span lang="en">Windows Server: AD DS, DHCP managed with PowerShell, IIS. Ubuntu: Apache, NGINX, MySQL.</span></p>
-            <small>AD DS · PowerShell · IIS · Apache · NGINX</small></div><span class="tag">TP</span></li>
-          <li><div><h3><span lang="fr">Système de surveillance IoT</span><span lang="en">IoT surveillance system</span></h3>
-            <p><span lang="fr">Détection d'incendie, de mouvement et de vibrations sismiques avec Arduino (C/C++) et capteurs.</span><span lang="en">Fire, motion and seismic-vibration detection with Arduino (C/C++) and sensors.</span></p>
-            <small>Arduino · C/C++</small></div><span class="tag"><span lang="fr">Licence</span><span lang="en">Bachelor's</span></span></li>
-        </ul>
-      </article>
-    </section>
-
-    <!-- 05 UPLINK -->
-    <section class="chapter" id="uplink" data-chapter="5">
-      <article class="panel wide">
-        <p class="kicker"><b>05</b> — <span lang="fr">Parcours &amp; contact direct</span><span lang="en">Timeline &amp; direct uplink</span></p>
-        <h2 class="display"><span lang="fr">Parcours &amp; contact</span><span lang="en">Background &amp; contact</span></h2>
-
-        <div class="contact-row">
-          <div class="copy-field">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m3 7 9 6 9-6"/></svg>
-            <a href="mailto:raedmelki25@gmail.com">raedmelki25@gmail.com</a>
-            <button class="copy" type="button" data-copy="raedmelki25@gmail.com" aria-label="Copier l'adresse / Copy address">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="1"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg></button>
-          </div>
-          <div class="copy-field phone">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
-            <a href="tel:+21693724818">+216&nbsp;93&nbsp;724&nbsp;818</a>
-            <button class="copy" type="button" data-copy="+216 93 724 818" data-copy-kind="phone" aria-label="Copier le numéro / Copy number">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="1"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg></button>
-          </div>
-          <a class="btn" href="https://www.linkedin.com/in/raed-melki/" target="_blank" rel="noopener">LinkedIn</a>
-          <a class="btn" href="https://github.com/RaedMelki" target="_blank" rel="noopener">GitHub</a>
-          <a class="btn accent" href="docs/CV_Raed_Melki_FR.pdf" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> CV <span lang="fr">français</span><span lang="en">French</span> (PDF)</a>
-          <a class="btn accent" href="docs/CV_Raed_Melki_EN.pdf" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> CV <span lang="fr">anglais</span><span lang="en">English</span> (PDF)</a>
-        </div>
-
-        <ol class="timeline">
-          <li><div><h3><span lang="fr">Mastère professionnel ASSIR · Administration et Sécurité des Systèmes Informatiques et Réseaux</span><span lang="en">Professional Master's ASSIR · Administration and Security of Computer Systems and Networks</span></h3>
-            <p class="where">ISMAIK, <span lang="fr">Université de Kairouan</span><span lang="en">University of Kairouan</span></p>
-            <details><summary><span lang="fr">Modules</span><span lang="en">Courses</span></summary>
-              <p lang="fr"><b>2e année :</b> Sécurité des réseaux · Atelier avancé des réseaux d'entreprises · Audit des systèmes · Cloud Developing · Base de données évoluée et sécurité · Administration des bases de données (SAP HANA)</p>
-              <p lang="en"><b>Year 2:</b> Network Security · Advanced Enterprise Networks Lab · Systems Audit · Cloud Developing · Advanced Databases and Security · Database Administration (SAP HANA)</p>
-              <p lang="fr"><b>1re année :</b> Administration et sécurité des réseaux · Atelier d'administration des serveurs d'entreprise · Administration des systèmes libres · Virtualisation des systèmes · Cryptographie · Technologie IPv6 · Téléphonie IP · AWS Fundamentals</p>
-              <p lang="en"><b>Year 1:</b> Network Administration and Security · Enterprise Server Administration Lab · Open-Source Systems Administration · System Virtualization · Cryptography · IPv6 Technology · IP Telephony · AWS Fundamentals</p>
-            </details></div><span class="when">2025 – 2027</span></li>
-          <li><div><h3><span lang="fr">Stagiaire – Projet de fin d'études (Licence)</span><span lang="en">Intern – Bachelor's final-year project</span></h3>
-            <p class="where">CFT Academy · Tunis</p>
-            <p><span lang="fr">Plateforme e-learning (React.js, Node.js, Firebase) déployée sur Microsoft Azure ; analyse des besoins, tests et documentation.</span><span lang="en">E-learning platform (React.js, Node.js, Firebase) deployed on Microsoft Azure; requirements analysis, testing and documentation.</span></p></div>
-            <span class="when"><span lang="fr">févr. – mai 2025</span><span lang="en">Feb – May 2025</span></span></li>
-          <li><div><h3><span lang="fr">Licence en Ingénierie des Systèmes Informatiques – Systèmes Embarqués et IoT</span><span lang="en">Bachelor's in Computer Systems Engineering – Embedded Systems and IoT</span></h3>
-            <p class="where">ISMAIK, <span lang="fr">Université de Kairouan</span><span lang="en">University of Kairouan</span></p></div><span class="when">2022 – 2025</span></li>
-          <li><div><h3><span lang="fr">Baccalauréat Mathématiques</span><span lang="en">Baccalaureate in Mathematics</span></h3>
-            <p class="where">Lycée Sidi Hssine</p></div><span class="when">2022</span></li>
+      <!-- 1 Windows -->
+      <article class="project" id="p-windows" data-tools="Windows Server,Active Directory,DNS,DHCP,Hyper-V,PowerShell,VMware Workstation,IIS,GPO,Pester,GitHub Actions">
+        <header class="p-head">
+          <div><h3><span lang="fr">Infrastructure Windows Server virtualisée</span><span lang="en">Virtualized Windows Server infrastructure</span></h3>
+            <p class="p-sub"><span lang="fr">Domaine Active Directory, réplication Hyper-V et sauvegardes sur quatre VM</span><span lang="en">Active Directory domain, Hyper-V replication and backups on four VMs</span></p>
+            <p class="p-meta">VMware Workstation · <span lang="fr">4 machines virtuelles</span><span lang="en">4 virtual machines</span></p></div>
+          <time><span lang="fr">nov. – déc. 2025</span><span lang="en">Nov – Dec 2025</span></time>
+        </header>
+        <ol class="flow">
+          <li>VMware Workstation</li><li>AD DS · DNS · DHCP</li><li><span lang="fr">2 serveurs joints</span><span lang="en">2 joined servers</span></li><li>Hyper-V Replica</li><li>Windows Server Backup</li><li><span lang="fr">Copie vers partage SMB</span><span lang="en">Copy to SMB share</span></li>
         </ol>
-
-        <p class="list-title"><span lang="fr">Formations &amp; badges</span><span lang="en">Training &amp; badges</span></p>
-        <ul class="proofs">
-          <li class="proof">
-            <a class="proof-thumb" href="docs/justificatifs/Cisco_CCNA_SRWE.pdf" target="_blank" rel="noopener" aria-label="Cisco · CCNA – Switching, Routing, and Wireless Essentials (PDF)">
-              <img src="img/proofs/Cisco_CCNA_SRWE.jpg" alt="" loading="lazy" width="420" height="300"><span>PDF</span></a>
-            <div class="proof-body">
-              <h3>Cisco · CCNA – Switching, Routing, and Wireless Essentials</h3>
-              <p><span lang="fr">Formation Cisco Networking Academy (ISMAIK) · ID 1469f12b-9f19-4e79-9e20-35819a13da71</span><span lang="en">Cisco Networking Academy course (ISMAIK) · ID 1469f12b-9f19-4e79-9e20-35819a13da71</span></p>
-              <div class="proof-actions">
-                <a class="mini-btn solid" href="docs/justificatifs/Cisco_CCNA_SRWE.pdf" target="_blank" rel="noopener"><span lang="fr">Justificatif (PDF)</span><span lang="en">Proof (PDF)</span></a>
-              </div>
-            </div>
-          </li>
-          <li class="proof">
-            <a class="proof-thumb" href="docs/justificatifs/AWS_Academy_Cloud_Foundations.pdf" target="_blank" rel="noopener" aria-label="AWS Academy Graduate – Cloud Foundations (PDF)">
-              <img src="img/proofs/AWS_Academy_Cloud_Foundations.jpg" alt="" loading="lazy" width="420" height="300"><span>PDF</span></a>
-            <div class="proof-body">
-              <h3>AWS Academy Graduate – Cloud Foundations</h3>
-              <p><span lang="fr">Badge de formation · 20 h · déc. 2025</span><span lang="en">Training badge · 20 h · Dec 2025</span></p>
-              <div class="proof-actions">
-                <a class="mini-btn solid" href="docs/justificatifs/AWS_Academy_Cloud_Foundations.pdf" target="_blank" rel="noopener"><span lang="fr">Justificatif (PDF)</span><span lang="en">Proof (PDF)</span></a>
-              <a class="mini-btn" href="https://www.credly.com/go/2UnlzjkX" target="_blank" rel="noopener"><span lang="fr">Vérifier en ligne</span><span lang="en">Verify online</span> ↗</a>
-              </div>
-            </div>
-          </li>
-          <li class="proof">
-            <a class="proof-thumb" href="docs/justificatifs/AWS_Academy_Cloud_Developing.pdf" target="_blank" rel="noopener" aria-label="AWS Academy Graduate – Cloud Developing (PDF)">
-              <img src="img/proofs/AWS_Academy_Cloud_Developing.jpg" alt="" loading="lazy" width="420" height="300"><span>PDF</span></a>
-            <div class="proof-body">
-              <h3>AWS Academy Graduate – Cloud Developing</h3>
-              <p><span lang="fr">Badge de formation · 40 h · oct. 2026</span><span lang="en">Training badge · 40 h · Oct 2026</span></p>
-              <div class="proof-actions">
-                <a class="mini-btn solid" href="docs/justificatifs/AWS_Academy_Cloud_Developing.pdf" target="_blank" rel="noopener"><span lang="fr">Justificatif (PDF)</span><span lang="en">Proof (PDF)</span></a>
-              <a class="mini-btn" href="https://www.credly.com/go/9PB5jLGq" target="_blank" rel="noopener"><span lang="fr">Vérifier en ligne</span><span lang="en">Verify online</span> ↗</a>
-              </div>
-            </div>
-          </li>
-          <li class="proof">
-            <a class="proof-thumb" href="docs/justificatifs/SAP_Build_Process_Automation.pdf" target="_blank" rel="noopener" aria-label="SAP – Developing with SAP Build Process Automation (PDF)">
-              <img src="img/proofs/SAP_Build_Process_Automation.jpg" alt="" loading="lazy" width="420" height="300"><span>PDF</span></a>
-            <div class="proof-body">
-              <h3>SAP – Developing with SAP Build Process Automation</h3>
-              <p><span lang="fr">Course Completion · niveau intermédiaire · déc. 2026</span><span lang="en">Course Completion · intermediate level · Dec 2026</span></p>
-              <div class="proof-actions">
-                <a class="mini-btn solid" href="docs/justificatifs/SAP_Build_Process_Automation.pdf" target="_blank" rel="noopener"><span lang="fr">Justificatif (PDF)</span><span lang="en">Proof (PDF)</span></a>
-              <a class="mini-btn" href="https://badger.learning.sap.com/verify/xesim-dolin-kahek-konet-mobod" target="_blank" rel="noopener"><span lang="fr">Vérifier en ligne</span><span lang="en">Verify online</span> ↗</a>
-              </div>
-            </div>
-          </li>
-        </ul>
-        <div class="cisco-list">
-          <h3>Cisco Networking Academy · <span lang="fr">autres formations suivies</span><span lang="en">other courses taken</span></h3>
-          <p><span lang="fr">Formations (hors examens de certification Cisco) :</span><span lang="en">Courses (not Cisco certification exams):</span>
-            CCNA – Introduction to Networks (2025) · CCNA – Enterprise Networking, Security, and Automation (2026/2027) · CyberOps Associate · DevNet Associate.</p>
+        <div class="p-body">
+          <div>
+            <p><span lang="fr">Un contrôleur de domaine Active Directory avec DNS et DHCP, deux serveurs joints au domaine et un serveur de stockage. Une VM de test est répliquée entre deux serveurs avec Hyper-V Replica (virtualisation imbriquée) : état « Normal » vérifié des deux côtés et basculement planifié préparé. Windows Server Backup tourne chaque jour sur un disque dédié, avec une copie planifiée vers un partage SMB.</span><span lang="en">An Active Directory domain controller with DNS and DHCP, two domain-joined servers and a storage server. A test VM is replicated between two servers with Hyper-V Replica (nested virtualization): "Normal" health checked on both sides and planned failover prepared. Windows Server Backup runs daily on a dedicated disk, with a scheduled copy to an SMB share.</span></p>
+            <details><summary><span lang="fr">Détails techniques</span><span lang="en">Technical details</span></summary>
+              <ul>
+                <li><span lang="fr">Première sauvegarde vérifiée dans l'historique Windows Server Backup.</span><span lang="en">First backup verified in the Windows Server Backup history.</span></li>
+                <li><span lang="fr">GPO de durcissement (blocage de l'invite de commandes) vérifiée sur un client du domaine.</span><span lang="en">Hardening Group Policy (command prompt blocked) verified on a domain client.</span></li>
+                <li><span lang="fr">Site IIS en HTTPS avec son certificat, et script PowerShell de sauvegarde de la configuration IIS, du site et du certificat.</span><span lang="en">IIS site over HTTPS with its certificate, and a PowerShell script backing up the IIS configuration, site and certificate.</span></li>
+                <li><span lang="fr">Scripts PowerShell reconstruits : 52/52 tests Pester sur mon poste ; partage SMB, IIS HTTPS et tâche planifiée vérifiés sur Windows Server 2025 en CI (24/24).</span><span lang="en">Rebuilt PowerShell scripts: 52/52 Pester tests on my laptop; SMB share, IIS HTTPS and scheduled task verified on Windows Server 2025 in CI (24/24).</span></li>
+              </ul></details>
+            <p class="tools"><span lang="fr">Outils</span><span lang="en">Tools</span> : Windows Server, AD DS, DNS, DHCP, Hyper-V, Windows Server Backup, IIS, PowerShell, Pester</p>
+            <a class="code" href="https://github.com/RaedMelki/systems-and-infrastructure-labs/tree/main/01-windows-server-infrastructure" target="_blank" rel="noopener">Code ↗</a>
+          </div>
+          <figure><img src="img/projects/windows-replication-health.jpg" alt="Hyper-V Replica : état de réplication Normal / Replication health Normal" width="1400" height="691" loading="lazy"><figcaption><span lang="fr">Santé de la réplication Hyper-V sur le serveur principal</span><span lang="en">Hyper-V replication health on the primary server</span></figcaption></figure>
         </div>
-
-        <div class="mini-grid">
-          <div><small><span lang="fr">ARABE</span><span lang="en">ARABIC</span></small><b><span lang="fr">Natif</span><span lang="en">Native</span></b></div>
-          <div><small><span lang="fr">ANGLAIS</span><span lang="en">ENGLISH</span></small><b>B2</b></div>
-          <div><small><span lang="fr">FRANÇAIS</span><span lang="en">FRENCH</span></small><b>B1</b></div>
-          <div><small><span lang="fr">ALLEMAND</span><span lang="en">GERMAN</span></small><b>A1</b></div>
-        </div>
-        <p class="stackline"><span lang="fr">ACTIVITÉS : compétitions de robotique, club ROBOTEK, ISET Radès (2023 – 2025)</span><span lang="en">ACTIVITIES: robotics competitions, ROBOTEK club, ISET Radès (2023 – 2025)</span></p>
-        <p class="foot">© <span id="year">2026</span> Raed Melki · <span lang="fr">Site statique écrit à la main (HTML, CSS, JavaScript, Three.js). Les simulations sont illustratives.</span><span lang="en">Hand-written static site (HTML, CSS, JavaScript, Three.js). Simulations are illustrative.</span></p>
       </article>
+
+      <!-- 2 Firewall -->
+      <article class="project" id="p-firewall" data-tools="nftables,Linux,Docker,DNS,DHCP,NAT,Bash">
+        <header class="p-head">
+          <div><h3><span lang="fr">Segmentation réseau et pare-feu</span><span lang="en">Network segmentation and firewall</span></h3>
+            <p class="p-sub"><span lang="fr">Quatre zones derrière un pare-feu Linux en refus par défaut</span><span lang="en">Four zones behind a default-deny Linux firewall</span></p>
+            <p class="p-meta">nftables · dnsmasq · Docker</p></div>
+          <time><span lang="fr">déc. 2026</span><span lang="en">Dec 2026</span></time>
+        </header>
+        <ol class="flow">
+          <li>Internet</li><li>DNAT :80</li><li><span lang="fr">Pare-feu (drop)</span><span lang="en">Firewall (drop)</span></li><li>DMZ · LAN · <span lang="fr">admin</span><span lang="en">mgmt</span></li><li><span lang="fr">17 tests de flux</span><span lang="en">17 flow tests</span></li>
+        </ol>
+        <div class="p-body">
+          <div>
+            <p><span lang="fr">Internet, DMZ, LAN et réseau d'administration séparés par nftables : le serveur web de la DMZ est publié par NAT de destination, le LAN sort par NAT source, le pare-feu donne DHCP et DNS au LAN, et SSH n'est accepté que depuis l'administration. Un serveur DMZ compromis ne peut ouvrir aucune connexion vers l'intérieur.</span><span lang="en">Internet, DMZ, LAN and management networks separated by nftables: the DMZ web server is published by destination NAT, the LAN goes out through source NAT, the firewall gives DHCP and DNS to the LAN, and SSH is only accepted from management. A compromised DMZ server cannot open any connection inside.</span></p>
+            <details><summary><span lang="fr">Détails techniques</span><span lang="en">Technical details</span></summary>
+              <ul>
+                <li><span lang="fr">Politique drop sur les chaînes input et forward ; chaque flux autorisé est écrit, le reste est compté et journalisé.</span><span lang="en">Drop policy on the input and forward chains; every allowed flow is written down, the rest is counted and logged.</span></li>
+                <li><span lang="fr">Test automatique : 17 flux autorisés ou bloqués comme prévu sur 17, plus NAT, DHCP, DNS, compteurs et contrôle négatif.</span><span lang="en">Automated test: 17 of 17 flows allowed or blocked as specified, plus NAT, DHCP, DNS, counters and a negative control.</span></li>
+              </ul></details>
+            <p class="tools"><span lang="fr">Outils</span><span lang="en">Tools</span> : nftables, dnsmasq, Docker Compose, Bash</p>
+            <a class="code" href="https://github.com/RaedMelki/systems-and-infrastructure-labs/tree/main/05-network-segmentation-firewall" target="_blank" rel="noopener">Code ↗</a>
+            <a class="code" href="#essai-parefeu"><span lang="fr">Le tester en haut de la page</span><span lang="en">Try it at the top of the page</span></a>
+          </div>
+          <figure class="codefig"><pre><code><span class="c"># forward, policy drop</span>
+iifname "lan" oifname "wan" accept
+iifname "lan" oifname "dmz" ip daddr $DMZ_WEB tcp dport { 80, 443 } accept
+iifname "mgmt" oifname { "dmz", "lan" } tcp dport 22 accept
+iifname "wan" oifname "dmz" ip daddr $DMZ_WEB tcp dport 80 ct status dnat accept
+iifname "dmz" oifname { "lan", "mgmt" } counter name dmz_to_lan_blocked drop</code></pre><figcaption><span lang="fr">Extrait de nftables.nft</span><span lang="en">Excerpt from nftables.nft</span></figcaption></figure>
+        </div>
+      </article>
+
+      <!-- 3 Monitoring -->
+      <article class="project" id="p-monitoring" data-tools="Prometheus,Alertmanager,Grafana,Loki,restic,Docker,Bash,Linux">
+        <header class="p-head">
+          <div><h3><span lang="fr">Supervision, alertes et sauvegardes vérifiées</span><span lang="en">Monitoring, alerting and verified backups</span></h3>
+            <p class="p-sub"><span lang="fr">Chaque alerte a sa procédure, et la sauvegarde est restaurée automatiquement</span><span lang="en">Every alert has a runbook, and the backup is restored automatically</span></p>
+            <p class="p-meta">Prometheus · Loki · Grafana · restic</p></div>
+          <time><span lang="fr">déc. 2026</span><span lang="en">Dec 2026</span></time>
+        </header>
+        <ol class="flow">
+          <li><span lang="fr">Services</span><span lang="en">Services</span></li><li>Prometheus · Loki</li><li><span lang="fr">Règles d'alerte</span><span lang="en">Alert rules</span></li><li>Alertmanager</li><li>restic</li><li><span lang="fr">Test de restauration</span><span lang="en">Restore test</span></li>
+        </ol>
+        <div class="p-body">
+          <div>
+            <p><span lang="fr">Prometheus surveille les services et des sondes HTTP et SSH, Loki lit les journaux SSH, Alertmanager envoie les alertes, Grafana affiche un tableau de bord. restic sauvegarde vers un serveur en ajout seul, puis un test restaure les fichiers et vérifie qu'ils sont identiques.</span><span lang="en">Prometheus watches the services and HTTP and SSH probes, Loki reads the SSH logs, Alertmanager sends the alerts, Grafana shows a dashboard. restic backs up to an append-only server, then a test restores the files and checks they are identical.</span></p>
+            <details><summary><span lang="fr">Détails techniques</span><span lang="en">Technical details</span></summary>
+              <ul>
+                <li><span lang="fr">26 contrôles sur 26, dont 5 tests unitaires des règles d'alerte et 3 pannes réelles : aucune sauvegarde, attaque SSH par force brute, service web arrêté.</span><span lang="en">26 of 26 checks, including 5 alert-rule unit tests and 3 real failures: no backup, an SSH brute-force attack, a stopped web service.</span></li>
+                <li><span lang="fr">Données synthétiques uniquement ; les secrets sont générés localement et jamais versionnés.</span><span lang="en">Synthetic data only; secrets are generated locally and never committed.</span></li>
+              </ul></details>
+            <p class="tools"><span lang="fr">Outils</span><span lang="en">Tools</span> : Prometheus, Alertmanager, Grafana, Loki, Grafana Alloy, restic, Docker Compose</p>
+            <a class="code" href="https://github.com/RaedMelki/systems-and-infrastructure-labs/tree/main/06-monitoring-alerting-backup" target="_blank" rel="noopener">Code ↗</a>
+          </div>
+          <figure><img src="img/projects/monitoring-grafana.jpg" alt="Tableau de bord Grafana après un test / Grafana dashboard after a test run" width="1400" height="1094" loading="lazy"><figcaption><span lang="fr">Tableau de bord juste après un test : panne web et rafale SSH visibles</span><span lang="en">Dashboard right after a test run: web outage and SSH burst visible</span></figcaption></figure>
+        </div>
+      </article>
+
+      <!-- Monitoring simulation -->
+      <section class="sim mon" id="essai-supervision" aria-labelledby="mon-title">
+        <div class="mon-text">
+          <h3 id="mon-title"><span lang="fr">Essayez de casser ma supervision</span><span lang="en">Try to break my monitoring</span></h3>
+          <p class="sim-intro"><span lang="fr">Arrêtez le site, tentez des mots de passe SSH ou abîmez la sauvegarde : les alertes suivent les mêmes seuils que mes règles Prometheus et Loki.</span><span lang="en">Stop the site, try SSH passwords or damage the backup: the alerts follow the same thresholds as my Prometheus and Loki rules.</span></p>
+          <div class="mon-actions">
+            <button class="btn" type="button" id="m-web"><span lang="fr">Arrêter le site web</span><span lang="en">Stop the web site</span></button>
+            <button class="btn" type="button" id="m-ssh"><span lang="fr">Tenter un mot de passe SSH</span><span lang="en">Try an SSH password</span></button>
+            <button class="btn" type="button" id="m-corrupt"><span lang="fr">Abîmer la sauvegarde</span><span lang="en">Damage the backup</span></button>
+            <button class="btn" type="button" id="m-backup"><span lang="fr">Sauvegarder et restaurer</span><span lang="en">Back up and restore</span></button>
+            <button class="btn" type="button" id="m-skip"><span lang="fr">Avancer de 12 h</span><span lang="en">Skip 12 hours</span></button>
+          </div>
+          <p class="note"><span lang="fr">Simulation, temps accéléré ×5.</span><span lang="en">Simulation, time ×5.</span> <a href="https://github.com/RaedMelki/systems-and-infrastructure-labs/blob/main/06-monitoring-alerting-backup/prometheus/rules/alerts.yml" target="_blank" rel="noopener">alerts.yml ↗</a></p>
+        </div>
+        <div class="mon-board">
+          <div class="tiles">
+            <div class="tile" id="t-web"><small>web :8080</small><b>UP</b></div>
+            <div class="tile" id="t-ssh"><small><span lang="fr">échecs SSH / 2 min</span><span lang="en">SSH failures / 2 min</span></small><b>0</b></div>
+            <div class="tile" id="t-bak"><small><span lang="fr">dernière sauvegarde</span><span lang="en">last backup</span></small><b>—</b></div>
+            <div class="tile" id="t-rst"><small><span lang="fr">test de restauration</span><span lang="en">restore test</span></small><b>OK</b></div>
+          </div>
+          <p class="clock"><span lang="fr">Heure simulée</span><span lang="en">Simulated time</span> <b id="m-clock">00:00:00</b></p>
+          <h4><span lang="fr">Alertes</span><span lang="en">Alerts</span></h4>
+          <ul class="alerts" id="m-alerts"><li class="empty"><span lang="fr">Aucune alerte</span><span lang="en">No alerts</span></li></ul>
+          <h4><span lang="fr">Notifications Alertmanager</span><span lang="en">Alertmanager notifications</span></h4>
+          <ol class="log" id="m-log"></ol>
+        </div>
+      </section>
+
+      <!-- 4 Containers -->
+      <article class="project" id="p-containers" data-tools="Docker,Docker Compose,Kubernetes (K3s),kubectl,Nginx,Python,PostgreSQL,Linux,GitHub Actions">
+        <header class="p-head">
+          <div><h3><span lang="fr">Conteneurs : Docker Compose et Kubernetes K3s</span><span lang="en">Containers: Docker Compose and Kubernetes K3s</span></h3>
+            <p class="p-sub"><span lang="fr">Une application à trois niveaux, puis un cluster de trois nœuds</span><span lang="en">A three-tier application, then a three-node cluster</span></p>
+            <p class="p-meta">Docker · K3s · kubectl</p></div>
+          <time>2025 – 2026</time>
+        </header>
+        <ol class="flow">
+          <li><span lang="fr">Navigateur</span><span lang="en">Browser</span></li><li>Nginx</li><li><span lang="fr">API Python</span><span lang="en">Python API</span></li><li>PostgreSQL</li><li><span lang="fr">Cluster K3s · 3 nœuds</span><span lang="en">K3s cluster · 3 nodes</span></li>
+        </ol>
+        <div class="p-body">
+          <div>
+            <p><span lang="fr">Nginx, une API Python et PostgreSQL construits depuis le code source avec Docker Compose sur un réseau interne : images construites et lancées sur mon poste, inscription faite dans le navigateur puis retrouvée dans la base. Un cluster K3s à trois nœuds a été mis en service ; nœuds, pods, services et déploiements vérifiés avec kubectl.</span><span lang="en">Nginx, a Python API and PostgreSQL built from source with Docker Compose on an internal network: images built and run on my laptop, a registration made in the browser then found in the database. A three-node K3s cluster was brought up; nodes, pods, services and deployments checked with kubectl.</span></p>
+            <details><summary><span lang="fr">Détails techniques</span><span lang="en">Technical details</span></summary>
+              <ul>
+                <li><span lang="fr">Pile Compose : 22/22 contrôles en CI, dont la recherche de secrets dans les images.</span><span lang="en">Compose stack: 22/22 checks in CI, including secret-leak checks of the images.</span></li>
+                <li><span lang="fr">À venir : K3s sur mon propre poste.</span><span lang="en">Next: K3s on my own laptop.</span></li>
+              </ul></details>
+            <p class="tools"><span lang="fr">Outils</span><span lang="en">Tools</span> : Docker, Docker Compose, K3s, kubectl, Nginx, Python, PostgreSQL</p>
+            <a class="code" href="https://github.com/RaedMelki/systems-and-infrastructure-labs/tree/main/04-containers-docker-k3s" target="_blank" rel="noopener">Code ↗</a>
+          </div>
+          <figure><img src="img/projects/k3s-nodes.jpg" alt="kubectl get nodes : trois nœuds Ready / three nodes Ready" width="1400" height="178" loading="lazy"><figcaption><span lang="fr">kubectl get nodes : trois nœuds prêts (adresses masquées)</span><span lang="en">kubectl get nodes: three Ready nodes (addresses hidden)</span></figcaption></figure>
+        </div>
+      </article>
+
+      <!-- 5 Linux -->
+      <article class="project" id="p-linux" data-tools="Proxmox VE,KVM,Vagrant,NFS,Ansible,Linux,Apache,SSH">
+        <header class="p-head">
+          <div><h3><span lang="fr">Virtualisation et automatisation Linux</span><span lang="en">Linux virtualization and automation</span></h3>
+            <p class="p-sub"><span lang="fr">Proxmox VE, KVM et Vagrant, puis des serveurs configurés et durcis avec Ansible</span><span lang="en">Proxmox VE, KVM and Vagrant, then servers configured and hardened with Ansible</span></p>
+            <p class="p-meta">Proxmox VE 9 · Vagrant · Ansible</p></div>
+          <time>2025 – 2026</time>
+        </header>
+        <ol class="flow">
+          <li>Vagrant · Ubuntu</li><li>KVM / libvirt</li><li>Proxmox VE + NFS</li><li><span lang="fr">Playbook Ansible</span><span lang="en">Ansible playbook</span></li><li><span lang="fr">Durcissement</span><span lang="en">Hardening</span></li>
+        </ol>
+        <div class="p-body">
+          <div>
+            <p><span lang="fr">VM Ubuntu multi-nœuds avec Vagrant, KVM/libvirt installé sur deux nœuds et authentification SSH par clé. Proxmox VE 9 : deux nœuds installés, cluster créé, stockage NFS ajouté ; le démarrage des VM est resté bloqué faute de virtualisation imbriquée, et c'est documenté. Un playbook Ansible installe Apache sur deux serveurs clients.</span><span lang="en">Multi-node Ubuntu VMs with Vagrant, KVM/libvirt installed on two nodes and SSH key authentication. Proxmox VE 9: two nodes installed, cluster created, NFS storage added; VM start-up stayed blocked because nested virtualization was missing, and that is documented. An Ansible playbook installs Apache on two client servers.</span></p>
+            <details><summary><span lang="fr">Détails techniques</span><span lang="en">Technical details</span></summary>
+              <ul>
+                <li><span lang="fr">Durcissement Linux avec Ansible (SSH, pare-feu, fail2ban, mises à jour automatiques) testé en conteneurs : indice Lynis de 61 à 78, et aucun changement à la deuxième exécution.</span><span lang="en">Linux hardening with Ansible (SSH, firewall, fail2ban, automatic updates) tested in containers: Lynis index from 61 to 78, and no change on the second run.</span></li>
+                <li><span lang="fr">Groupes et permissions Linux testés par utilisateur ; dump et restauration MySQL.</span><span lang="en">Linux groups and permissions tested per user; MySQL dump and restore.</span></li>
+              </ul></details>
+            <p class="tools"><span lang="fr">Outils</span><span lang="en">Tools</span> : Proxmox VE, KVM, Vagrant, NFS, Ansible, Apache, MySQL</p>
+            <a class="code" href="https://github.com/RaedMelki/systems-and-infrastructure-labs/tree/main/03-virtualization-proxmox-kvm" target="_blank" rel="noopener">Code (virtualisation) ↗</a>
+            <a class="code" href="https://github.com/RaedMelki/systems-and-infrastructure-labs/tree/main/02-linux-automation-ansible" target="_blank" rel="noopener">Code (Ansible) ↗</a>
+          </div>
+          <figure><img src="img/projects/ansible-playbook-run.jpg" alt="Exécution du playbook Ansible / Ansible playbook run" width="1400" height="468" loading="lazy"><figcaption><span lang="fr">Playbook Ansible : Apache installé et démarré sur client1 et client2</span><span lang="en">Ansible playbook: Apache installed and started on client1 and client2</span></figcaption></figure>
+        </div>
+      </article>
+
+      <h3 class="h-sub"><span lang="fr">Autres projets</span><span lang="en">Other projects</span></h3>
+      <p class="hint"><span lang="fr">Choisissez un projet pour lire ses détails.</span><span lang="en">Pick a project to read its details.</span></p>
+      <div class="others">
+        <details data-tools="Windows Server,IIS,Apache,PowerShell,GPO,Linux,MySQL"><summary><span class="o-t"><b><span lang="fr">Sécurisation des services et des accès</span><span lang="en">Securing services and access</span></b><small><span lang="fr">HTTPS/TLS sur IIS et Apache, GPO, permissions Linux</span><span lang="en">HTTPS/TLS on IIS and Apache, Group Policy, Linux permissions</span></small></span><time>2025 – 2027</time></summary>
+          <p><span lang="fr">Certificats HTTPS/TLS créés et liés sur IIS et Apache ; script PowerShell de sauvegarde de la configuration IIS, du site et du certificat. GPO de durcissement vérifiée sur un client du domaine. Groupes et permissions Linux testés par utilisateur ; dump et restauration MySQL.</span><span lang="en">HTTPS/TLS certificates created and bound on IIS and Apache; PowerShell script backing up the IIS configuration, site and certificate. Hardening Group Policy verified on a domain client. Linux groups and permissions tested per user; MySQL dump and restore.</span></p></details>
+        <details data-tools="AWS,GitHub Actions"><summary><span class="o-t"><b><span lang="fr">Laboratoires AWS Academy</span><span lang="en">AWS Academy labs</span></b><small><span lang="fr">Services cloud et chaîne CI/CD</span><span lang="en">Cloud services and a CI/CD pipeline</span></small></span><time><span lang="fr">déc. 2025 – oct. 2026</span><span lang="en">Dec 2025 – Oct 2026</span></time></summary>
+          <p><span lang="fr">EC2, S3, IAM, VPC, RDS, DynamoDB, Lambda et API Gateway ; chaîne CI/CD avec ECR, CodeCommit et CodePipeline.</span><span lang="en">EC2, S3, IAM, VPC, RDS, DynamoDB, Lambda and API Gateway; CI/CD pipeline with ECR, CodeCommit and CodePipeline.</span></p></details>
+        <details data-tools="Docker,Docker Compose,PostgreSQL"><summary><span class="o-t"><b><span lang="fr">Application conteneurisée Angular / Spring Boot / PostgreSQL</span><span lang="en">Containerized Angular / Spring Boot / PostgreSQL application</span></b><small><span lang="fr">Dockerfiles et orchestration Compose</span><span lang="en">Dockerfiles and Compose orchestration</span></small></span><time>2026</time></summary>
+          <p><span lang="fr">Dockerfiles et orchestration Docker Compose ; diagnostic et résolution d'une saturation disque Docker.</span><span lang="en">Dockerfiles and Docker Compose orchestration; diagnosed and fixed a Docker disk-space outage.</span></p></details>
+        <details data-tools="Azure"><summary><span class="o-t"><b><span lang="fr">Plateforme e-learning déployée sur Azure</span><span lang="en">E-learning platform deployed on Azure</span></b><small>CFT Academy, Tunis</small></span><time><span lang="fr">févr. – mai 2025</span><span lang="en">Feb – May 2025</span></time></summary>
+          <p><span lang="fr">Conception d'une plateforme e-learning (React.js, Node.js, Firebase) et déploiement sur Microsoft Azure, pendant mon stage de fin d'études de Licence.</span><span lang="en">Built an e-learning platform (React.js, Node.js, Firebase) and deployed it on Microsoft Azure, during my Bachelor's final-year internship.</span></p></details>
+        <details data-tools="Arduino,C/C++"><summary><span class="o-t"><b><span lang="fr">Système intelligent de surveillance IoT</span><span lang="en">Intelligent IoT surveillance system</span></b><small><span lang="fr">Détection d'incendie, de mouvement et de vibrations</span><span lang="en">Fire, motion and vibration detection</span></small></span><time>2022 – 2025</time></summary>
+          <p><span lang="fr">Détection d'incendie, de mouvement et de vibrations avec Arduino (C/C++), collecte de données en temps réel.</span><span lang="en">Fire, motion and vibration detection with Arduino (C/C++), real-time data collection.</span></p></details>
+      </div>
+    </section>
+
+    <!-- Background -->
+    <section class="wrap section" id="parcours">
+      <h2 class="h-section"><span lang="fr">Parcours</span><span lang="en">Background</span></h2>
+      <p class="lead"><span lang="fr">Je suis en 2ème année du Mastère Professionnel en Administration et Sécurité des Systèmes Informatiques et Réseaux (ASSIR) à l'ISMAIK. Je suis titulaire d'une Licence en Ingénierie des Systèmes Informatiques (Systèmes Embarqués et IoT) et je me suis formé via Cisco Networking Academy et AWS Academy. Mon travail pratique couvre Windows Server, les services Linux sécurisés, l'automatisation avec Ansible et PowerShell, les conteneurs et la supervision.</span><span lang="en">I am in the second year of the Professional Master's in Administration and Security of Computer Systems and Networks (ASSIR) at ISMAIK. I hold a Bachelor's in Computer Systems Engineering (Embedded Systems and IoT) and trained through Cisco Networking Academy and AWS Academy. My hands-on work covers Windows Server, secured Linux services, Ansible and PowerShell automation, containers and monitoring.</span></p>
+
+      <div class="gantt" role="img" aria-label="Frise : Licence 2022–2025, stage CFT Academy févr.–mai 2025, Mastère 2025–2027, stage PFE recherché févr.–mai 2027 / Timeline: Bachelor's 2022–2025, CFT Academy internship Feb–May 2025, Master's 2025–2027, PFE internship wanted Feb–May 2027">
+        <div class="g-axis"><span>2022</span><span>2023</span><span>2024</span><span>2025</span><span>2026</span><span>2027</span></div>
+        <div class="g-row"><b><span lang="fr">Formation</span><span lang="en">Education</span></b><div class="g-track"><i class="bar edu b-lic"><span lang="fr">Licence, ISMAIK</span><span lang="en">Bachelor's, ISMAIK</span></i><i class="bar edu b-mas"><span lang="fr">Mastère ASSIR</span><span lang="en">Master's ASSIR</span></i></div></div>
+        <div class="g-row"><b><span lang="fr">Stage</span><span lang="en">Internship</span></b><div class="g-track"><i class="bar box short b-cft"><span>CFT Academy, <span lang="fr">févr. – mai 2025</span><span lang="en">Feb – May 2025</span></span></i></div></div>
+        <div class="g-row"><b><span lang="fr">Activités</span><span lang="en">Activities</span></b><div class="g-track"><i class="bar box b-rob">ROBOTEK, ISET Radès</i></div></div>
+        <div class="g-row avail-row"><b><span lang="fr">Disponible</span><span lang="en">Available</span></b><div class="g-track"><i class="bar go b-pfe"><span lang="fr">Stage PFE, févr. – mai 2027</span><span lang="en">PFE internship, Feb – May 2027</span></i></div></div>
+        <div class="g-now"><span lang="fr">aujourd'hui</span><span lang="en">today</span></div>
+      </div>
+
+      <div class="cols">
+        <div>
+          <h3 class="h-col"><span lang="fr">Expérience</span><span lang="en">Experience</span></h3>
+          <div class="entry"><time><span lang="fr">févr. – mai 2025</span><span lang="en">Feb – May 2025</span></time>
+            <h4><span lang="fr">Stagiaire – Projet de fin d'études (Licence)</span><span lang="en">Intern – Bachelor's final-year project</span></h4>
+            <p class="where">CFT Academy, Tunis</p>
+            <p><span lang="fr">Conception d'une plateforme e-learning (React.js, Node.js, Firebase) et déploiement sur Microsoft Azure.</span><span lang="en">Built an e-learning platform (React.js, Node.js, Firebase) and deployed it on Microsoft Azure.</span></p></div>
+          <h3 class="h-col"><span lang="fr">Activités</span><span lang="en">Activities</span></h3>
+          <div class="entry"><time>2023 – 2025</time>
+            <h4><span lang="fr">Compétitions de robotique</span><span lang="en">Robotics competitions</span></h4>
+            <p class="where">Club ROBOTEK, ISET Radès</p></div>
+        </div>
+        <div>
+          <h3 class="h-col"><span lang="fr">Formation</span><span lang="en">Education</span></h3>
+          <div class="entry"><time>2025 – 2027</time>
+            <h4><span lang="fr">Mastère Professionnel en Administration et Sécurité des Systèmes Informatiques et Réseaux (ASSIR), 2ème année</span><span lang="en">Professional Master's in Administration and Security of Computer Systems and Networks (ASSIR), second year</span></h4>
+            <p class="where"><span lang="fr">ISMAIK, Université de Kairouan</span><span lang="en">ISMAIK, University of Kairouan</span></p>
+            <p><span lang="fr">Modules : sécurité des réseaux, audit des systèmes, cryptographie, administration des serveurs d'entreprise, virtualisation des systèmes, Cloud Developing.</span><span lang="en">Courses: network security, systems audit, cryptography, enterprise server administration, system virtualization, Cloud Developing.</span></p></div>
+          <div class="entry"><time>2022 – 2025</time>
+            <h4><span lang="fr">Licence en Ingénierie des Systèmes Informatiques – Systèmes Embarqués et IoT</span><span lang="en">Bachelor's in Computer Systems Engineering – Embedded Systems and IoT</span></h4>
+            <p class="where">ISMAIK</p></div>
+        </div>
+      </div>
+
+      <h3 class="h-col"><span lang="fr">Formations et badges</span><span lang="en">Training and badges</span></h3>
+      <ul class="certs">
+        <li><div><b>CCNA 2 – Switching, Routing, and Wireless Essentials</b>, Cisco Networking Academy<small>ID 1469f12b-9f19-4e79-9e20-35819a13da71</small></div>
+          <span class="links"><a href="docs/justificatifs/Cisco_CCNA_SRWE.pdf" target="_blank" rel="noopener"><span lang="fr">Certificat</span><span lang="en">Certificate</span> ↗</a></span></li>
+        <li><div><b>AWS Academy Graduate – Cloud Foundations</b>, AWS Academy, <span lang="fr">déc. 2025</span><span lang="en">Dec 2025</span></div>
+          <span class="links"><a href="docs/justificatifs/AWS_Academy_Cloud_Foundations.pdf" target="_blank" rel="noopener">Badge ↗</a><a href="https://www.credly.com/go/2UnlzjkX" target="_blank" rel="noopener"><span lang="fr">Vérifier</span><span lang="en">Verify</span> ↗</a></span></li>
+        <li><div><b>AWS Academy Graduate – Cloud Developing</b>, AWS Academy, <span lang="fr">oct. 2026</span><span lang="en">Oct 2026</span></div>
+          <span class="links"><a href="docs/justificatifs/AWS_Academy_Cloud_Developing.pdf" target="_blank" rel="noopener">Badge ↗</a><a href="https://www.credly.com/go/9PB5jLGq" target="_blank" rel="noopener"><span lang="fr">Vérifier</span><span lang="en">Verify</span> ↗</a></span></li>
+        <li><div><b>Developing with SAP Build Process Automation</b>, SAP Learning, <span lang="fr">déc. 2026</span><span lang="en">Dec 2026</span></div>
+          <span class="links"><a href="docs/justificatifs/SAP_Build_Process_Automation.pdf" target="_blank" rel="noopener">Badge ↗</a><a href="https://badger.learning.sap.com/verify/xesim-dolin-kahek-konet-mobod" target="_blank" rel="noopener"><span lang="fr">Vérifier</span><span lang="en">Verify</span> ↗</a></span></li>
+        <li><div><b>CCNA 1 – Introduction to Networks</b>, Cisco Networking Academy, 2025</div></li>
+        <li><div><b>CCNA 3 – Enterprise Networking, Security, and Automation</b>, Cisco Networking Academy, 2026/2027</div></li>
+        <li><div><b>CyberOps Associate · DevNet Associate</b>, Cisco Networking Academy</div></li>
+      </ul>
+    </section>
+
+    <!-- Skills -->
+    <section class="wrap section" id="competences">
+      <h2 class="h-section"><span lang="fr">Compétences</span><span lang="en">Skills</span></h2>
+      <h3 class="h-sub"><span lang="fr">Où je les ai utilisées</span><span lang="en">Where I used them</span></h3>
+      <p class="hint"><span lang="fr">Choisissez un outil pour voir les projets qui l'utilisent.</span><span lang="en">Pick a tool to see the projects that use it.</span></p>
+      <div class="usage">
+        <div class="cloud" id="cloud" role="group" aria-label="Outils / Tools"></div>
+        <div class="used-in" id="used-in" aria-live="polite"></div>
+      </div>
+
+      <h3 class="h-sub"><span lang="fr">Toutes les compétences</span><span lang="en">All skills</span></h3>
+      <div class="skill-grid">
+        <div><h4><span lang="fr">Systèmes</span><span lang="en">Systems</span></h4><p>Windows Server (AD DS, DNS, DHCP, GPO, IIS) · Linux Ubuntu (Apache, NGINX, NFS) · PowerShell</p></div>
+        <div><h4><span lang="fr">Virtualisation</span><span lang="en">Virtualization</span></h4><p>VMware Workstation · Hyper-V · Proxmox VE · KVM · Vagrant</p></div>
+        <div><h4><span lang="fr">Réseaux</span><span lang="en">Networking</span></h4><p><span lang="fr">TCP/IP · routage et commutation · réseaux sans fil · IPv6 · téléphonie IP · dépannage</span><span lang="en">TCP/IP · routing and switching · wireless · IPv6 · IP telephony · troubleshooting</span></p></div>
+        <div><h4><span lang="fr">Sécurité</span><span lang="en">Security</span></h4><p><span lang="fr">HTTPS/TLS et certificats · contrôle d'accès · SSH par clé · sauvegarde et restauration</span><span lang="en">HTTPS/TLS and certificates · access control · SSH keys · backup and restore</span></p></div>
+        <div><h4><span lang="fr">Cloud et DevOps</span><span lang="en">Cloud and DevOps</span></h4><p>AWS · Azure · Docker · Kubernetes (K3s) · Ansible · Git · GitHub Actions</p></div>
+        <div><h4><span lang="fr">Développement et données</span><span lang="en">Development and data</span></h4><p>Python · Java · TypeScript · JavaScript · C/C++ · PostgreSQL · MySQL · Firebase</p></div>
+      </div>
+    </section>
+
+    <!-- 3D teaser -->
+    <section class="wrap teaser" aria-labelledby="t3d">
+      <a class="teaser-img" href="3d/" tabindex="-1" aria-hidden="true"><img src="img/3d-server-room.jpg" alt="" width="1200" height="675" loading="lazy"></a>
+      <div>
+        <h2 id="t3d"><span lang="fr">Visitez ma salle serveurs 3D</span><span lang="en">Visit my 3D server room</span></h2>
+        <p><span lang="fr">Une salle serveurs construite avec Three.js : mes VM Windows, les nœuds Proxmox, Ansible, K3s, Docker et le cloud. La caméra avance chapitre par chapitre quand vous faites défiler, et chaque machine s'inspecte au survol.</span><span lang="en">A server room built with Three.js: my Windows VMs, the Proxmox nodes, Ansible, K3s, Docker and the cloud. The camera moves chapter by chapter as you scroll, and every machine can be inspected on hover.</span></p>
+        <a class="btn primary" href="3d/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12 4 7.5"/></svg><span lang="fr">Entrer dans la salle</span><span lang="en">Enter the room</span></a>
+      </div>
     </section>
   </main>
 
-  <!-- Control dock (desktop) -->
-  <div class="dock" role="toolbar" aria-label="Contrôles 3D / 3D controls">
-    <span class="osc" aria-hidden="true"><small>NET</small><svg viewBox="0 0 80 20"><path id="osc-path" d="M0 10 L80 10"/></svg></span>
-    <button type="button" id="btn-inspect" aria-pressed="false">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
-      <span lang="fr">Inspecteur</span><span lang="en">Inspector</span></button>
-    <button type="button" id="btn-traffic" aria-pressed="true">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
-      <span lang="fr">Trafic</span><span lang="en">Traffic</span></button>
-    <button type="button" id="btn-light" aria-pressed="false">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>
-      <span lang="fr">Éclairage</span><span lang="en">Lights</span></button>
-  </div>
-
-  <!-- Mobile tab bar -->
-  <nav class="tabbar" aria-label="Navigation mobile">
-    <a href="#home" data-chapter="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-7 9 7v9H3z"/></svg><span lang="fr">Accueil</span><span lang="en">Home</span></a>
-    <a href="#windows" data-chapter="2"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="7" rx="1"/><rect x="4" y="14" width="16" height="7" rx="1"/><path d="M8 6.5h.01M8 17.5h.01"/></svg><span lang="fr">Projets</span><span lang="en">Projects</span></a>
-    <a href="#stack" data-chapter="4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>Stack</a>
-    <a href="#uplink" data-chapter="5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16V8M12 16V4M17 16v-6"/></svg><span lang="fr">Parcours</span><span lang="en">Timeline</span></a>
-    <a lang="fr" href="docs/CV_Raed_Melki_FR.pdf" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>CV</a>
-    <a lang="en" href="docs/CV_Raed_Melki_EN.pdf" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>CV</a>
-  </nav>
-
-
+  <footer class="contact" id="contact">
+    <div class="wrap">
+      <h2>Contact</h2>
+      <p class="c-lead"><span lang="fr">Pour un stage PFE, une question sur un projet ou un entretien, l'e-mail est le moyen le plus rapide de me joindre.</span><span lang="en">For a PFE internship, a question about a project or an interview, email is the quickest way to reach me.</span></p>
+      <p class="c-line"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m3 7 9 6 9-6"/></svg><a href="mailto:raedmelki25@gmail.com">raedmelki25@gmail.com</a><button class="copy" type="button" data-copy="raedmelki25@gmail.com"><span lang="fr">Copier</span><span lang="en">Copy</span></button></p>
+      <p class="c-line"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><a href="tel:+21693724818">+216&nbsp;93&nbsp;724&nbsp;818</a><button class="copy" type="button" data-copy="+216 93 724 818"><span lang="fr">Copier</span><span lang="en">Copy</span></button></p>
+      <p class="c-links"><a href="https://www.linkedin.com/in/raed-melki/" target="_blank" rel="noopener">LinkedIn ↗</a><a href="https://github.com/RaedMelki" target="_blank" rel="noopener">GitHub ↗</a><a href="docs/CV_Raed_Melki_FR.pdf" download><span lang="fr">CV français (PDF)</span><span lang="en">French CV (PDF)</span></a><a href="docs/CV_Raed_Melki_EN.pdf" download><span lang="fr">CV anglais (PDF)</span><span lang="en">English CV (PDF)</span></a><a href="3d/"><span lang="fr">Salle serveurs 3D</span><span lang="en">3D server room</span></a></p>
+      <p class="c-foot">© 2026 Raed Melki · <span lang="fr">Site statique écrit à la main, sans traceur.</span><span lang="en">Hand-written static site, no trackers.</span></p>
+    </div>
+  </footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <script src="js/main.js" defer></script>
-  <script type="module" src="js/scene.js"></script>
+  <script src="assets/site.js" defer></script>
 </body>
 </html>

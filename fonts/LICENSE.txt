@@ -1,3 +1,3 @@
-IBM Plex Sans, IBM Plex Mono and Instrument Serif are licensed under the SIL Open Font License 1.1.
+IBM Plex Sans, IBM Plex Sans Condensed, IBM Plex Mono and Instrument Serif are licensed under the SIL Open Font License 1.1.
 https://openfontlicense.org/open-font-license-official-text/
 Copied from Google Fonts (latin subset).

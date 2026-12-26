@@ -1,42 +1,39 @@
-# Portfolio · Raed Melki (v2, 3D server room)
+# Portfolio · Raed Melki
 
-Personal portfolio of Raed Melki, Master's student in Systems and Network Administration and Security (ISMAIK).
-Hand-written static site: HTML, CSS and JavaScript, with a local copy of Three.js for the 3D scene. No framework, no build step, no trackers, no external requests.
+Personal portfolio of Raed Melki, second-year Master's student in Systems and Network Administration and Security (ISMAIK), published with GitHub Pages at https://raedmelki.github.io/.
+Hand-written static site: HTML, CSS and JavaScript. No framework, no build step, no trackers, no external requests.
 
-## What it does
+## Pages
 
-- **Desktop:** a full-screen 3D server room (Three.js primitives only) behind the content. Scrolling moves the camera through six chapters: home, terminal, Windows Server infrastructure, Linux labs, stack, contact.
-- **Colour system:** one accent per chapter (cyan, emerald, azure, amber, violet, coral), shared by the page and the matching 3D zone; bloom glow, zone lights, pulse rings, scanner beam and floating particles.
-- **Interactive parts:** typed terminal, Hyper-V Replica failover simulation, Ansible playbook simulation (both clearly labelled as simulations and reflected in the 3D scene), hover inspector, traffic and lighting toggles, copy-email button, downloadable CV (FR and EN PDF, `docs/`) and proof documents for each training badge (`docs/justificatifs/`, thumbnails in `img/proofs/`).
-- **Tested labs portfolio** (Stack chapter): one row per lab with its status: verified on my laptop, tested in CI or in containers, original lab, and what is still to do.
-- **Mobile (≤ 900 px):** stacked cards with a bottom tab bar. Three.js is only downloaded if the visitor taps "Labo 3D".
-- **Fallbacks:** without WebGL a static grid background is shown; `prefers-reduced-motion` turns off the animations; without JavaScript the page is still readable (in French).
-- **Languages:** French by default, English with the FR/EN button (or `?lang=en`). Both languages live in `index.html`.
+- `/` — the main portfolio: projects with their pipeline, details, tools and code links, background timeline, experience and education, training and badges with proof documents, skills, contact.
+  - **Firewall tester** (hero): pick a source zone, destination and service; the decision follows the rules of `05-network-segmentation-firewall/firewall/nftables.nft` in the labs repository, and the 17 flows of its automated test give the same verdicts.
+  - **Monitoring simulation**: stop the web site, try SSH passwords, damage the backup or skip time; alerts use the thresholds of `06-monitoring-alerting-backup` (Prometheus and Loki rules, Alertmanager routing).
+  - **Where I used it**: the skills cloud is built from the `data-tools` list of each project.
+  - `?view=3d` redirects to the 3D room.
+- `/3d/` — the 3D server room (Three.js, vendored in `3d/vendor/three/`), the previous version of the site.
+
+Both pages are in French by default, English with the FR/EN button or `?lang=en`; the choice is shared between them.
 
 ## Structure
 
 ```
-index.html                  content (FR + EN)
-css/style.css               styles (desktop + mobile)
-css/fonts.css               self-hosted fonts (IBM Plex Sans/Mono, Instrument Serif · SIL OFL 1.1)
-js/main.js                  language, chapters, terminal, simulations, copy buttons
-js/scene.js                 3D server room (ES module)
-docs/                       CV PDFs (FR, EN) and proof PDFs (justificatifs/)
-vendor/three/               Three.js r187 (MIT), minified copy, plus the bloom post-processing addons
-fonts/  img/  404.html  .nojekyll
+index.html              main page (FR + EN)
+assets/site.css         styles
+assets/site.js          language, copy buttons, firewall tester, monitoring simulation, skills cloud
+3d/                     3D server room (index.html, css/, js/, vendor/three/)
+docs/                   CV PDFs (FR, EN) and proof documents (docs/justificatifs/)
+img/                    photo, project screenshots (from the labs repository), proof thumbnails, 3D preview
+fonts/                  self-hosted IBM Plex Sans, Sans Condensed, Mono, Instrument Serif (SIL OFL 1.1)
+404.html                not-found page
 ```
+
+Paths under `docs/` are stable: the CVs link to `docs/justificatifs/Cisco_CCNA_SRWE.pdf`.
 
 ## Run locally
 
-```bash
-python3 -m http.server 8000
-# open http://localhost:8000
-```
+Any static server works, for example `python -m http.server 8000`, then open http://localhost:8000/.
+The 3D page needs a server (ES modules); opening the file directly does not load it.
 
-(ES modules do not load from `file://`, so use a local server.)
+## Licences
 
-## Publish on GitHub Pages
-
-1. Create a public repository named `RaedMelki.github.io` and push these files to `main`.
-2. Settings → Pages → Source: *Deploy from a branch*, branch `main`, folder `/ (root)`.
-3. The site is served at `https://raedmelki.github.io/`.
+Code: personal portfolio, all rights reserved. Three.js: MIT (`3d/vendor/three/LICENSE`). Fonts: SIL Open Font License 1.1 (`fonts/LICENSE.txt`).
